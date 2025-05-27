@@ -6,8 +6,20 @@
 entity/ → Contiene las clases que representan las tablas de la base de datos. Cada entidad se define con @Entity.
  */
 
-package entity;
+package com.coffeAPI.cofeeAPI.entity;
 
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "coffee")
 public class Coffee {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
+    private String name;
+    private String description;
+    private Double price;
+
+    // Constructor, Getters y Setters
 }

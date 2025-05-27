@@ -6,8 +6,10 @@
 repository/ → Interfaces que permiten la comunicación con la base de datos mediante Spring Data JPA.
  */
 
-package repository;
+package com.coffeAPI.cofeeAPI.repository;
 
-public class CoffeeRepository {
+import org.springframework.data.jpa.repository.JpaRepository;
+import com.coffeAPI.cofeeAPI.entity.Coffee;
 
+public interface CoffeeRepository extends JpaRepository<Coffee, Long> {
 }

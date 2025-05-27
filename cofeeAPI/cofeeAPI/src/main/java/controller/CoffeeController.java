@@ -6,8 +6,29 @@
 controller/ → Define los endpoints REST de la API. Usa @RestController para manejar las solicitudes.
  */
 
-package controller;
+package com.coffeAPI.cofeeAPI.controller;
 
+import com.coffeAPI.cofeeAPI.entity.Coffee;
+import com.coffeAPI.cofeeAPI.service.CoffeeService;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/coffees")
 public class CoffeeController {
+    private final CoffeeService coffeeService;
 
+    public CoffeeController(CoffeeService coffeeService) {
+        this.coffeeService = coffeeService;
+    }
+
+    @GetMapping
+    public List<Coffee> getAllCoffees() {
+        return coffeeService.getAllCoffees();
+    }
+
+    @PostMapping
+    public Coffee createCoffee(@RequestBody Coffee coffee) {
+        return coffeeService.saveCoffee(coffee);
+    }
 }

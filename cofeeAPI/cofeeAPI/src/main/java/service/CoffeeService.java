@@ -6,8 +6,26 @@
 service/ → Encapsula la lógica de negocio. Aquí puedes implementar métodos para procesar datos antes de enviarlos al frontend.
  */
 
-package service;
+package com.coffeAPI.cofeeAPI.service;
 
+import com.coffeAPI.cofeeAPI.entity.Coffee;
+import com.coffeAPI.cofeeAPI.repository.CoffeeRepository;
+import org.springframework.stereotype.Service;
+import java.util.List;
+
+@Service
 public class CoffeeService {
+    private final CoffeeRepository coffeeRepository;
 
+    public CoffeeService(CoffeeRepository coffeeRepository) {
+        this.coffeeRepository = coffeeRepository;
+    }
+
+    public List<Coffee> getAllCoffees() {
+        return coffeeRepository.findAll();
+    }
+
+    public Coffee saveCoffee(Coffee coffee) {
+        return coffeeRepository.save(coffee);
+    }
 }
