@@ -12,4 +12,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import com.coffeAPI.cofeeAPI.entity.Coffee;
 
 public interface CoffeeRepository extends JpaRepository<Coffee, Long> {
+    boolean existsByName(String name);
 }

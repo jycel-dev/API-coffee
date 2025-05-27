@@ -22,4 +22,7 @@ public class Coffee {
     private Double price;
 
     // Constructor, Getters y Setters
+    public String getName() { return name; }
+public String getDescription() { return description; }
+public Double getPrice() { return price; }
 }

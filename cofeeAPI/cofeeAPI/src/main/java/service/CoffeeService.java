@@ -26,6 +26,9 @@ public class CoffeeService {
     }
 
     public Coffee saveCoffee(Coffee coffee) {
-        return coffeeRepository.save(coffee);
+    if (coffeeRepository.existsByName(coffee.getName())) {
+        throw new RuntimeException("Ya existe un café con este nombre.");
     }
+    return coffeeRepository.save(coffee);
+}
 }
