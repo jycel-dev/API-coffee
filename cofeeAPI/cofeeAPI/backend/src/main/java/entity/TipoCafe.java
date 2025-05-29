@@ -1,17 +1,21 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+
 package com.coffeAPI.coffeAPI.entity;
 
 import jakarta.persistence.*;
 
 @Entity
-public class MetodoPreparacion {
+public class TipoCafe {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     private String nombre;
-    private String temperatura;
-    private String tiempo;
+    private String origen;
     private String descripcion;
 
     // Getters y Setters
@@ -32,20 +36,12 @@ public class MetodoPreparacion {
         this.nombre = nombre;
     }
 
-    public String getTemperatura() {
-        return temperatura;
+    public String getOrigen() {
+        return origen;
     }
 
-    public void setTemperatura(String temperatura) {
-        this.temperatura = temperatura;
-    }
-
-    public String getTiempo() {
-        return tiempo;
-    }
-
-    public void setTiempo(String tiempo) {
-        this.tiempo = tiempo;
+    public void setOrigen(String origen) {
+        this.origen = origen;
     }
 
     public String getDescripcion() {

@@ -37,3 +37,4 @@ public void setDescription(String description) {
 public void setPrice(Double price) {
     this.price = price;
 }
+}
