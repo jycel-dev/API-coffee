@@ -34,18 +34,12 @@ public class CoffeeController {
     }
     
     @PutMapping("/{id}")
-public Coffee updateCoffee(@PathVariable Long id, @RequestBody Coffee updatedCoffee) {
-    return coffeeRepository.findById(id)
-        .map(coffee -> {
-            coffee.setName(updatedCoffee.getName());
-            coffee.setDescription(updatedCoffee.getDescription());
-            coffee.setPrice(updatedCoffee.getPrice());
-            return coffeeRepository.save(coffee);
-        })
-        .orElseThrow(() -> new RuntimeException("Café no encontrado."));
-}
-@DeleteMapping("/{id}")
-public void deleteCoffee(@PathVariable Long id) {
-    coffeeRepository.deleteById(id);
-}
+    public Coffee updateCoffee(@PathVariable Long id, @RequestBody Coffee updatedCoffee) {
+    return coffeeService.updateCoffee(id, updatedCoffee);
+    }
+
+    @DeleteMapping("/{id}")
+    public void deleteCoffee(@PathVariable Long id) {
+    coffeeService.deleteCoffee(id);
+    }
 }

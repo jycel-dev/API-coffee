@@ -31,4 +31,20 @@ public class CoffeeService {
     }
     return coffeeRepository.save(coffee);
 }
+
+public Coffee updateCoffee(Long id, Coffee updatedCoffee) {
+    return coffeeRepository.findById(id)
+        .map(coffee -> {
+            coffee.setName(updatedCoffee.getName());
+            coffee.setDescription(updatedCoffee.getDescription());
+            coffee.setPrice(updatedCoffee.getPrice());
+            return coffeeRepository.save(coffee);
+        })
+        .orElseThrow(() -> new RuntimeException("Café no encontrado."));
+}
+
+public void deleteCoffee(Long id) {
+    coffeeRepository.deleteById(id);
+}
+
 }
