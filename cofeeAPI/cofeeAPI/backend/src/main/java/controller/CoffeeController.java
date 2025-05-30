@@ -13,6 +13,7 @@ import com.coffeAPI.cofeeAPI.service.CoffeeService;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
+@CrossOrigin(origins = "http://localhost:5173") // Permite peticiones desde React
 @RestController
 @RequestMapping("/api/coffees")
 public class CoffeeController {
@@ -31,4 +32,20 @@ public class CoffeeController {
     public Coffee createCoffee(@RequestBody Coffee coffee) {
         return coffeeService.saveCoffee(coffee);
     }
+    
+    @PutMapping("/{id}")
+public Coffee updateCoffee(@PathVariable Long id, @RequestBody Coffee updatedCoffee) {
+    return coffeeRepository.findById(id)
+        .map(coffee -> {
+            coffee.setName(updatedCoffee.getName());
+            coffee.setDescription(updatedCoffee.getDescription());
+            coffee.setPrice(updatedCoffee.getPrice());
+            return coffeeRepository.save(coffee);
+        })
+        .orElseThrow(() -> new RuntimeException("Café no encontrado."));
+}
+@DeleteMapping("/{id}")
+public void deleteCoffee(@PathVariable Long id) {
+    coffeeRepository.deleteById(id);
+}
 }
