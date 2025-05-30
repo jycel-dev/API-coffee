@@ -1,0 +1,43 @@
+package com.coffeAPI.cofeeAPI.controller;
+
+import com.coffeAPI.cofeeAPI.entity.PreparacionCafe;
+import com.coffeAPI.cofeeAPI.service.PreparacionCafeService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@CrossOrigin(origins = "http://localhost:5173")
+@RestController
+@RequestMapping("/api/preparaciones")
+public class PreparacionCafeController {
+
+    private final PreparacionCafeService service;
+
+    public PreparacionCafeController(PreparacionCafeService service) {
+        this.service = service;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<PreparacionCafe>> getAll() {
+        return ResponseEntity.ok(service.findAll());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<PreparacionCafe> getById(@PathVariable Long id) {
+        return service.findById(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping
+    public ResponseEntity<PreparacionCafe> create(@RequestBody PreparacionCafe preparacion) {
+        return ResponseEntity.ok(service.save(preparacion));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        service.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+}

@@ -2,12 +2,35 @@ import { useEffect, useState } from "react";
 import "./App.css";
 import tiposCafe from "./assets/Tipos-de-cafes.jpg";
 
+// Interfaces 
 interface Cafe {
   id: number;
   name: string;
   description: string;
   price: number;
 }
+
+interface Metodo {
+  id: number;
+  nombre: string;
+  descripcion: string;
+}
+
+interface Preparacion {
+  id: number;
+  nombre: string;
+  instrucciones: string;
+  metodo: Metodo;
+  tipo: Tipo;
+}
+
+interface Tipo {
+  id: number;
+  nombre: string;
+  descripcion: string;
+}
+
+
 
 function App() {
   const [coffees, setCoffees] = useState<Cafe[]>([]);
@@ -16,18 +39,43 @@ function App() {
     description: "",
     price: 0,
   });
+  
   const [editCoffee, setEditCoffee] = useState<Cafe | null>(null);
 
-  // GET: Obtener lista de cafés
+  const [metodos, setMetodos] = useState<Metodo[]>([]);
+  const [tipos, setTipos] = useState<Tipo[]>([]);
+  const [preparaciones, setPreparaciones] = useState<Preparacion[]>([]);
+
+  const [newMetodo, setNewMetodo] = useState<Omit<Metodo, "id">>({
+    nombre: "",
+    descripcion: "",
+  });
+
+  const [newTipo, setNewTipo] = useState<Omit<Tipo, "id">>({
+    nombre: "",
+    descripcion: "",
+  });
+
+
+  // GET: Cargar datos 
   useEffect(() => {
     fetch("http://localhost:8080/api/coffees")
-      .then((res) => res.json())
-      .then((data) => {
-        console.log("Datos recibidos:", data);
-        setCoffees(data);
-      })
-      .catch((error) => console.error("Error al obtener cafés:", error));
+      .then(res => res.json())
+      .then(data => setCoffees(data));
+
+    fetch("http://localhost:8080/api/metodos")
+      .then(res => res.json())
+      .then(data => setMetodos(data));
+
+    fetch("http://localhost:8080/api/tipos")
+      .then(res => res.json())
+      .then(data => setTipos(data));
+
+    fetch("http://localhost:8080/api/preparaciones")
+      .then(res => res.json())
+      .then(data => setPreparaciones(data));
   }, []);
+     
 
   // POST: Agregar nuevo café
   const handleSubmit = (e: React.FormEvent) => {
@@ -79,110 +127,121 @@ function App() {
       .catch((error) => console.error(error));
   };
 
+  // Agregar método
+  const handleAddMetodo = (e: React.FormEvent) => {
+    e.preventDefault();
+    fetch("http://localhost:8080/api/metodos", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(newMetodo),
+    })
+      .then(res => res.json())
+      .then(data => {
+        setMetodos(prev => [...prev, data]);
+        setNewMetodo({ nombre: "", descripcion: "" });
+      });
+  };
+
+  const deleteMetodo = (id: number) => {
+    fetch(`http://localhost:8080/api/metodos/${id}`, { method: "DELETE" })
+      .then(() => setMetodos(prev => prev.filter(m => m.id !== id)));
+  };
+
+  // Agregar tipo
+  const handleAddTipo = (e: React.FormEvent) => {
+    e.preventDefault();
+    fetch("http://localhost:8080/api/tipos", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(newTipo),
+    })
+      .then(res => res.json())
+      .then(data => {
+        setTipos(prev => [...prev, data]);
+        setNewTipo({ nombre: "", descripcion: "" });
+      });
+  };
+
+  const deleteTipo = (id: number) => {
+    fetch(`http://localhost:8080/api/tipos/${id}`, { method: "DELETE" })
+      .then(() => setTipos(prev => prev.filter(t => t.id !== id)));
+  };
+
   return (
     <div className="container">
       <div className="main">
         <h1>Lista de Cafés</h1>
-        {coffees.length === 0 ? (
-          <p>No hay cafés disponibles.</p>
-        ) : (
-          <ul>
-            {coffees.map((cafe) => (
-              <li key={cafe.id}>
-                <strong>{cafe.name}</strong> - {cafe.description} (${cafe.price}
-                )<button onClick={() => setEditCoffee(cafe)}>Editar</button>
-                <button onClick={() => deleteCoffee(cafe.id)}>Eliminar</button>
-              </li>
-            ))}
-          </ul>
-        )}
+        <ul>
+          {coffees.map(c => (
+            <li key={c.id}>
+              <strong>{c.name}</strong> - {c.description} (${c.price})
+              <button onClick={() => setEditCoffee(c)}>Editar</button>
+              <button onClick={() => deleteCoffee(c.id)}>Eliminar</button>
+            </li>
+          ))}
+        </ul>
 
-        <h2>Agregar nuevo café</h2>
         <form onSubmit={handleSubmit}>
-          <input
-            type="text"
-            placeholder="Nombre"
-            value={newCoffee.name}
-            onChange={(e) =>
-              setNewCoffee({ ...newCoffee, name: e.target.value })
-            }
-            required
-          />
-          <input
-            type="text"
-            placeholder="Descripción"
-            value={newCoffee.description}
-            onChange={(e) =>
-              setNewCoffee({ ...newCoffee, description: e.target.value })
-            }
-            required
-          />
-          <input
-            type="number"
-            placeholder="Precio"
-            value={newCoffee.price}
-            onChange={(e) =>
-              setNewCoffee({ ...newCoffee, price: parseFloat(e.target.value) })
-            }
-            required
-          />
-          <button type="submit">Agregar</button>
+          <input type="text" placeholder="Nombre" value={newCoffee.name} onChange={e => setNewCoffee({ ...newCoffee, name: e.target.value })} required />
+          <input type="text" placeholder="Descripción" value={newCoffee.description} onChange={e => setNewCoffee({ ...newCoffee, description: e.target.value })} required />
+          <input type="number" placeholder="Precio" value={newCoffee.price} onChange={e => setNewCoffee({ ...newCoffee, price: parseFloat(e.target.value) })} required />
+          <button type="submit">Agregar Café</button>
         </form>
 
         {editCoffee && (
-          <div className="edit-form">
-            <h2>Editar Café</h2>
-            <form onSubmit={(e) => handleUpdate(e, editCoffee.id)}>
-              <input
-                type="text"
-                placeholder="Nombre"
-                value={editCoffee.name}
-                onChange={(e) =>
-                  setEditCoffee({ ...editCoffee, name: e.target.value })
-                }
-                required
-              />
-              <input
-                type="text"
-                placeholder="Descripción"
-                value={editCoffee.description}
-                onChange={(e) =>
-                  setEditCoffee({
-                    ...editCoffee,
-                    description: e.target.value,
-                  })
-                }
-                required
-              />
-              <input
-                type="number"
-                placeholder="Precio"
-                value={editCoffee.price}
-                onChange={(e) =>
-                  setEditCoffee({
-                    ...editCoffee,
-                    price: parseFloat(e.target.value),
-                  })
-                }
-                required
-              />
-              <button type="submit">Actualizar Café</button>
-              <button type="button" onClick={() => setEditCoffee(null)}>
-                Cancelar
-              </button>
-            </form>
-          </div>
+          <form onSubmit={(e) => handleUpdate(e, editCoffee.id)}>
+            <input type="text" value={editCoffee.name} onChange={e => setEditCoffee({ ...editCoffee, name: e.target.value })} required />
+            <input type="text" value={editCoffee.description} onChange={e => setEditCoffee({ ...editCoffee, description: e.target.value })} required />
+            <input type="number" value={editCoffee.price} onChange={e => setEditCoffee({ ...editCoffee, price: parseFloat(e.target.value) })} required />
+            <button type="submit">Actualizar</button>
+            <button type="button" onClick={() => setEditCoffee(null)}>Cancelar</button>
+          </form>
         )}
+
+        <h2>Métodos de Preparación</h2>
+        <ul>
+          {metodos.map(m => (
+            <li key={m.id}>
+              {m.nombre} - {m.descripcion}
+              <button onClick={() => deleteMetodo(m.id)}>Eliminar</button>
+            </li>
+          ))}
+        </ul>
+        <form onSubmit={handleAddMetodo}>
+          <input type="text" placeholder="Nombre" value={newMetodo.nombre} onChange={e => setNewMetodo({ ...newMetodo, nombre: e.target.value })} required />
+          <input type="text" placeholder="Descripción" value={newMetodo.descripcion} onChange={e => setNewMetodo({ ...newMetodo, descripcion: e.target.value })} required />
+          <button type="submit">Agregar Método</button>
+        </form>
+
+        <h2>Tipos de Café</h2>
+        <ul>
+          {tipos.map(t => (
+            <li key={t.id}>
+              {t.nombre} - {t.descripcion}
+              <button onClick={() => deleteTipo(t.id)}>Eliminar</button>
+            </li>
+          ))}
+        </ul>
+        <form onSubmit={handleAddTipo}>
+          <input type="text" placeholder="Nombre" value={newTipo.nombre} onChange={e => setNewTipo({ ...newTipo, nombre: e.target.value })} required />
+          <input type="text" placeholder="Descripción" value={newTipo.descripcion} onChange={e => setNewTipo({ ...newTipo, descripcion: e.target.value })} required />
+          <button type="submit">Agregar Tipo</button>
+        </form>
+
+        <h2>Preparaciones de Café</h2>
+        <ul>
+          {preparaciones.map(p => (
+            <li key={p.id}>
+              <strong>{p.nombre}</strong>: {p.instrucciones} <br />
+              Método: {p.metodo?.nombre}, Tipo: {p.tipo?.nombre}
+            </li>
+          ))}
+        </ul>
       </div>
 
       <div className="sidebar">
         <img src={tiposCafe} alt="Tipos de café" />
-        <a
-          href="https://ingenieriademenu.com/variedades-y-tipos-de-cafe/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="link-info"
-        >
+        <a href="https://ingenieriademenu.com/variedades-y-tipos-de-cafe/" target="_blank" rel="noopener noreferrer" className="link-info">
           Más información sobre tipos de café ☕
         </a>
       </div>

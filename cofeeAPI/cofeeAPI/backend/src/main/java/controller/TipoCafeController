@@ -1,0 +1,43 @@
+package com.coffeAPI.cofeeAPI.controller;
+
+import com.coffeAPI.cofeeAPI.entity.TipoCafe;
+import com.coffeAPI.cofeeAPI.service.TipoCafeService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@CrossOrigin(origins = "http://localhost:5173")
+@RestController
+@RequestMapping("/api/tipos")
+public class TipoCafeController {
+
+    private final TipoCafeService service;
+
+    public TipoCafeController(TipoCafeService service) {
+        this.service = service;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<TipoCafe>> getAll() {
+        return ResponseEntity.ok(service.findAll());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<TipoCafe> getById(@PathVariable Long id) {
+        return service.findById(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping
+    public ResponseEntity<TipoCafe> create(@RequestBody TipoCafe tipoCafe) {
+        return ResponseEntity.ok(service.save(tipoCafe));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        service.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+}
