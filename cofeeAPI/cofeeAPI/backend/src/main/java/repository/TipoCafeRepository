@@ -1,7 +1,0 @@
-package com.coffeAPI.cofeeAPI.repository;
-
-import org.springframework.data.jpa.repository.JpaRepository;
-import com.coffeAPI.cofeeAPI.entity.TipoCafe;
-
-public interface TipoCafeRepository extends JpaRepository<TipoCafe, Long> {
-}

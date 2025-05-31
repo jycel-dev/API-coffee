@@ -1,7 +1,0 @@
-package com.coffeAPI.cofeeAPI.repository;
-
-import org.springframework.data.jpa.repository.JpaRepository;
-import com.coffeAPI.cofeeAPI.entity.PreparacionCafe;
-
-public interface PreparacionCafeRepository extends JpaRepository<PreparacionCafe, Long> {
-}
