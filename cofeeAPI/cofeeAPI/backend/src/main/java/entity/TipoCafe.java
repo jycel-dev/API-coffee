@@ -3,11 +3,12 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 
-package com.coffeAPI.coffeAPI.entity;
+package com.coffeAPI.cofeeAPI.entity;
 
 import jakarta.persistence.*;
 
 @Entity
+@Table(name = "tipo_cafe")
 public class TipoCafe {
 
     @Id

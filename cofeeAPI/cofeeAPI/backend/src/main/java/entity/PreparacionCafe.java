@@ -3,11 +3,12 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 
-package com.coffeAPI.coffeAPI.entity;
+package com.coffeAPI.cofeeAPI.entity;
 
 import jakarta.persistence.*;
 
 @Entity
+@Table(name = "preparacion_cafe")
 public class PreparacionCafe {
 
     @Id
@@ -15,16 +16,20 @@ public class PreparacionCafe {
     private Long id;
 
     @ManyToOne
+    @JoinColumn(name = "tipo_cafe_id", nullable = false) // Clave foránea
     private TipoCafe tipoCafe;
 
     @ManyToOne
+    @JoinColumn(name = "metodo_preparacion_id", nullable = false) // Clave foránea
     private MetodoPreparacion metodoPreparacion;
 
-    private String nota;
-    private String resultado;
+    private String nombre;      // 🔄 Cambio de `nota` a `nombre`
+    private String instrucciones; // 🔄 Cambio de `resultado` a `instrucciones`
+
+    // Constructor vacío requerido por JPA
+    public PreparacionCafe() {}
 
     // Getters y Setters
-
     public Long getId() {
         return id;
     }
@@ -49,19 +54,19 @@ public class PreparacionCafe {
         this.metodoPreparacion = metodoPreparacion;
     }
 
-    public String getNota() {
-        return nota;
+    public String getNombre() {   // ✅ Ahora coincide con el controlador y servicio
+        return nombre;
     }
 
-    public void setNota(String nota) {
-        this.nota = nota;
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
     }
 
-    public String getResultado() {
-        return resultado;
+    public String getInstrucciones() {   // ✅ Ahora coincide con el controlador y servicio
+        return instrucciones;
     }
 
-    public void setResultado(String resultado) {
-        this.resultado = resultado;
+    public void setInstrucciones(String instrucciones) {
+        this.instrucciones = instrucciones;
     }
 }
