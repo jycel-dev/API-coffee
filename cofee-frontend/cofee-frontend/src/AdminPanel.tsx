@@ -25,7 +25,7 @@ interface Preparacion {
   tipoCafe: Tipo; 
 }
 
-function App() {
+function AdminPanel() {
   const [coffees, setCoffees] = useState<Cafe[]>([]);
   const [newCoffee, setNewCoffee] = useState<Omit<Cafe, "id">>({
     name: "",
@@ -176,10 +176,19 @@ function App() {
       .then(() => setPreparaciones((prev) => prev.filter((p) => p.id !== id)));
   };
 
+  //Boton Cerrar Sesión 
+  const handleLogout = () => {
+  localStorage.removeItem("token");
+  localStorage.removeItem("rol");
+  window.location.href = "/";
+  };
 
  return (
     <div className="container">
       <div className="main">
+        <button onClick={handleLogout} style={{ marginBottom: "1rem" }}>
+        Cerrar sesión
+        </button>
         <h1>Lista de Cafés</h1>
         <ul style={{ listStyleType: 'none', padding: 0 }}>
           {coffees.map((c) => (
@@ -260,4 +269,4 @@ function App() {
   );
 }
 
-export default App;
+export default AdminPanel;
