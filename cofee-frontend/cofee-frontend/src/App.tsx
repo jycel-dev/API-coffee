@@ -10,13 +10,6 @@ interface Cafe {
   price: number;
 }
 
-interface Metodo {
-  id: number;
-  nombre: string;
-  temperatura: string;
-  tiempo: string;
-}
-
 interface Tipo {
   id: number;
   origen: string;
@@ -26,7 +19,9 @@ interface Preparacion {
   id: number;
   nombre: string;
   instrucciones: string;
-  metodoPreparacion: Metodo; // Cambio de `metodo` a `metodoPreparacion`
+  temperatura: string;
+  tiempo: string;
+  descripcion?: string; //No se si sea necesario 
   tipoCafe: Tipo; 
 }
 
@@ -39,16 +34,8 @@ function App() {
   });
 
   const [editCoffee, setEditCoffee] = useState<Cafe | null>(null);
-
-  const [metodos, setMetodos] = useState<Metodo[]>([]);
   const [tipos, setTipos] = useState<Tipo[]>([]);
   const [preparaciones, setPreparaciones] = useState<Preparacion[]>([]);
-
-  const [newMetodo, setNewMetodo] = useState<Omit<Metodo, "id">>({
-    nombre: "",
-    temperatura: "",
-    tiempo: "",
-  });
 
   const [newTipo, setNewTipo] = useState<Omit<Tipo, "id">>({
     origen: "",
@@ -57,12 +44,14 @@ function App() {
   const [newPreparacion, setNewPreparacion] = useState<{
     nombre: string;
     instrucciones: string;
-    metodoId: string;
+    temperatura: string
+    tiempo: string
     tipoId: string;
   }>({
     nombre: "",
     instrucciones: "",
-    metodoId: "",
+    temperatura: "",
+    tiempo: "",
     tipoId: "",
   });
 
@@ -72,10 +61,6 @@ function App() {
     fetch("http://localhost:8080/api/coffees")
       .then((res) => res.json())
       .then((data) => setCoffees(data));
-
-    fetch("http://localhost:8080/api/metodos")
-      .then((res) => res.json())
-      .then((data) => setMetodos(data));
 
     fetch("http://localhost:8080/api/tipos")
       .then((res) => res.json())
@@ -137,26 +122,6 @@ function App() {
       .catch((error) => console.error(error));
   };
 
-  // Agregar método
-  const handleAddMetodo = (e: React.FormEvent) => {
-    e.preventDefault();
-    fetch("http://localhost:8080/api/metodos", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(newMetodo),
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        setMetodos((prev) => [...prev, data]);
-        setNewMetodo({ nombre: "", temperatura: "", tiempo: "" });
-      });
-  };
-
-  const deleteMetodo = (id: number) => {
-    fetch(`http://localhost:8080/api/metodos/${id}`, { method: "DELETE" }).then(
-      () => setMetodos((prev) => prev.filter((m) => m.id !== id))
-    );
-  };
 
   // Agregar tipo
   const handleAddTipo = (e: React.FormEvent) => {
@@ -179,46 +144,40 @@ function App() {
     );
   };
 
-   // Preparación
+    // Agregar preparación
   const handleAddPreparacion = (e: React.FormEvent) => {
-  e.preventDefault();
-
-  fetch("http://localhost:8080/api/preparaciones", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      nombre: newPreparacion.nombre,
-      instrucciones: newPreparacion.instrucciones,
-      metodoPreparacion: { id: parseInt(newPreparacion.metodoId) },
-      tipoCafe: { id: parseInt(newPreparacion.tipoId) },
-    }),
-  })
-    .then((res) => {
-      if (!res.ok) throw new Error("Error al crear preparación");
-      return res.json();
+    e.preventDefault();
+    fetch("http://localhost:8080/api/preparaciones", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        nombre: newPreparacion.nombre,
+        instrucciones: newPreparacion.instrucciones,
+        temperatura: newPreparacion.temperatura,
+        tiempo: newPreparacion.tiempo,
+        tipoCafe: { id: parseInt(newPreparacion.tipoId) },
+      }),
     })
-    .then((data) => {
-      setPreparaciones((prev) => [...prev, data]);
-      // Limpiar el formulario
-      setNewPreparacion({
-        nombre: "",
-        instrucciones: "",
-        metodoId: "",
-        tipoId: "",
+      .then((res) => res.json())
+      .then((data) => {
+        setPreparaciones((prev) => [...prev, data]);
+        setNewPreparacion({
+          nombre: "",
+          instrucciones: "",
+          temperatura: "",
+          tiempo: "",
+          tipoId: "",
+        });
       });
-    })
-    .catch((error) => console.error("Error en la creación:", error));
-};
+  };
 
-const deletePreparacion = (id: number) => {
-  fetch(`http://localhost:8080/api/preparaciones/${id}`, { method: "DELETE" })
-    .then(() => setPreparaciones((prev) => prev.filter((p) => p.id !== id)))
-    .catch((error) => console.error("Error al eliminar preparación:", error));
-};
+  const deletePreparacion = (id: number) => {
+    fetch(`http://localhost:8080/api/preparaciones/${id}`, { method: "DELETE" })
+      .then(() => setPreparaciones((prev) => prev.filter((p) => p.id !== id)));
+  };
 
-    return (
+
+ return (
     <div className="container">
       <div className="main">
         <h1>Lista de Cafés</h1>
@@ -249,22 +208,6 @@ const deletePreparacion = (id: number) => {
           </form>
         )}
 
-        <h2>Métodos de Preparación</h2>
-        <ul style={{ listStyleType: 'none', padding: 0 }}>
-          {metodos.map((m) => (
-            <li key={m.id}>
-              <strong>{m.nombre}</strong> - {m.temperatura}°C - {m.tiempo} min
-              <button onClick={() => deleteMetodo(m.id)}>Eliminar</button>
-            </li>
-          ))}
-        </ul>
-        <form onSubmit={handleAddMetodo}>
-          <input type="text" placeholder="Nombre" value={newMetodo.nombre} onChange={(e) => setNewMetodo({ ...newMetodo, nombre: e.target.value })} required />
-          <input type="text" placeholder="Temperatura" value={newMetodo.temperatura} onChange={(e) => setNewMetodo({ ...newMetodo, temperatura: e.target.value })} required />
-          <input type="text" placeholder="Tiempo" value={newMetodo.tiempo} onChange={(e) => setNewMetodo({ ...newMetodo, tiempo: e.target.value })} required />
-          <button type="submit">Agregar Método</button>
-        </form>
-
         <h2>Origen del Café</h2>
         <ul style={{ listStyleType: 'none', padding: 0 }}>
           {tipos.map((t) => (
@@ -284,8 +227,9 @@ const deletePreparacion = (id: number) => {
           {preparaciones.map((p) => (
             <li key={p.id}>
               <strong>{p.nombre}</strong>: {p.instrucciones} <br />
-              Método: <strong>{p.metodoPreparacion?.nombre}</strong>, Origen: <strong>{p.tipoCafe?.origen}</strong>
-              <button onClick={() => deletePreparacion(p.id)}>Eliminar</button>
+              Temperatura: <strong>{p.temperatura}</strong>°C, Tiempo: <strong>{p.tiempo}</strong> min<br />
+              Origen: <strong>{p.tipoCafe?.origen}</strong>
+             <button onClick={() => deletePreparacion(p.id)}>Eliminar</button>
             </li>
           ))}
         </ul>
@@ -294,12 +238,8 @@ const deletePreparacion = (id: number) => {
         <form onSubmit={handleAddPreparacion}>
           <input type="text" placeholder="Nombre" value={newPreparacion.nombre} onChange={(e) => setNewPreparacion({ ...newPreparacion, nombre: e.target.value })} required />
           <input type="text" placeholder="Instrucciones" value={newPreparacion.instrucciones} onChange={(e) => setNewPreparacion({ ...newPreparacion, instrucciones: e.target.value })} required />
-          <select value={newPreparacion.metodoId} onChange={(e) => setNewPreparacion({ ...newPreparacion, metodoId: e.target.value })} required>
-            <option value="">Seleccionar método</option>
-            {metodos.map((m) => (
-              <option key={m.id} value={m.id}>{m.nombre}</option>
-            ))}
-          </select>
+          <input type="text" placeholder="Temperatura °C" value={newPreparacion.temperatura} onChange={(e) => setNewPreparacion({ ...newPreparacion, temperatura: e.target.value })} required />
+          <input type="text" placeholder="Tiempo (min)" value={newPreparacion.tiempo} onChange={(e) => setNewPreparacion({ ...newPreparacion, tiempo: e.target.value })} required />
           <select value={newPreparacion.tipoId} onChange={(e) => setNewPreparacion({ ...newPreparacion, tipoId: e.target.value })} required>
             <option value="">Seleccionar origen</option>
             {tipos.map((t) => (
