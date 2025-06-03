@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Optional;
 
-@CrossOrigin(origins = "http://localhost:5173") // Permite peticiones desde React
+@CrossOrigin(origins = "http://localhost:5173") // Permitir peticiones desde React
 @RestController
 @RequestMapping("/api/tipos")
 public class TipoCafeController {
@@ -29,7 +29,6 @@ public class TipoCafeController {
     @GetMapping
     public ResponseEntity<List<TipoCafe>> getAll() {
         List<TipoCafe> tipos = service.findAll();
-        tipos.forEach(t -> System.out.println("Tipo en respuesta: " + t.getId() + " - " + t.getNombre())); // 👀 Debugging en backend
         return ResponseEntity.ok(tipos);
     }
 
@@ -38,12 +37,16 @@ public class TipoCafeController {
     public ResponseEntity<TipoCafe> getById(@PathVariable Long id) {
         Optional<TipoCafe> tipo = service.findById(id);
         return tipo.map(ResponseEntity::ok)
-                   .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
+                   .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).body(null));
     }
 
     // POST: Crear un nuevo tipo de café
     @PostMapping
-    public ResponseEntity<TipoCafe> create(@RequestBody TipoCafe tipoCafe) {
+    public ResponseEntity<?> create(@RequestBody TipoCafe tipoCafe) {
+        if (tipoCafe.getOrigen() == null || tipoCafe.getOrigen().trim().isEmpty()) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("⚠️ Error: El origen del café es obligatorio.");
+        }
+
         TipoCafe savedTipo = service.save(tipoCafe);
         return ResponseEntity.status(HttpStatus.CREATED).body(savedTipo);
     }
@@ -54,11 +57,10 @@ public class TipoCafeController {
         Optional<TipoCafe> existingTipo = service.findById(id);
         if (existingTipo.isPresent()) {
             TipoCafe tipo = existingTipo.get();
-            tipo.setNombre(updatedTipo.getNombre());
-            tipo.setDescripcion(updatedTipo.getDescripcion());
+            tipo.setOrigen(updatedTipo.getOrigen()); // ✅ Solo actualiza `origen`
             return ResponseEntity.ok(service.save(tipo));
         } else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
         }
     }
 
@@ -66,9 +68,9 @@ public class TipoCafeController {
     @DeleteMapping("/{id}")
     public ResponseEntity<String> delete(@PathVariable Long id) {
         if (!service.findById(id).isPresent()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Tipo de café no encontrado");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("⚠️ Tipo de café no encontrado.");
         }
         service.delete(id);
-        return ResponseEntity.ok("Tipo de café eliminado correctamente");
+        return ResponseEntity.ok("✅ Tipo de café eliminado correctamente.");
     }
 }

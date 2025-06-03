@@ -9,5 +9,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import com.coffeAPI.cofeeAPI.entity.TipoCafe;
 
 public interface TipoCafeRepository extends JpaRepository<TipoCafe, Long> {
-    boolean existsByNombre(String nombre);
+    // ❌ Eliminar este método porque `nombre` ya no está en la entidad
+    // boolean existsByNombre(String nombre);
 }

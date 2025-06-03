@@ -43,10 +43,13 @@ public class PreparacionCafeController {
 
     // POST: Crear una nueva preparación de café
     @PostMapping
-    public ResponseEntity<PreparacionCafe> create(@RequestBody PreparacionCafe preparacion) {
-        PreparacionCafe savedPreparacion = service.save(preparacion);
-        return ResponseEntity.status(HttpStatus.CREATED).body(savedPreparacion);
+public ResponseEntity<?> create(@RequestBody PreparacionCafe preparacion) {
+    if (preparacion.getTipoCafe() == null || preparacion.getTipoCafe().getId() == null) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("⚠️ Error: Tipo de café es requerido.");
     }
+    PreparacionCafe savedPreparacion = service.save(preparacion);
+    return ResponseEntity.status(HttpStatus.CREATED).body(savedPreparacion);
+}
 
     // PUT: Actualizar una preparación existente
     @PutMapping("/{id}")

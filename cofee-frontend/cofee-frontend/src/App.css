@@ -99,3 +99,10 @@ button {
 .link-info:hover {
   text-decoration: underline;
 }
+
+textarea,
+select {
+  padding: 0.5rem;
+  font-size: 1rem;
+  font-family: sans-serif;
+}

@@ -18,13 +18,10 @@ public class PreparacionCafe {
     @ManyToOne
     @JoinColumn(name = "tipo_cafe_id", nullable = false) // Clave foránea
     private TipoCafe tipoCafe;
-
-    @ManyToOne
-    @JoinColumn(name = "metodo_preparacion_id", nullable = false) // Clave foránea
-    private MetodoPreparacion metodoPreparacion;
-
-    private String nombre;      // 🔄 Cambio de `nota` a `nombre`
-    private String instrucciones; // 🔄 Cambio de `resultado` a `instrucciones`
+    private String nombre;
+    private String instrucciones;
+    private String temperatura;
+    private String tiempo;
 
     // Constructor vacío requerido por JPA
     public PreparacionCafe() {}
@@ -46,15 +43,7 @@ public class PreparacionCafe {
         this.tipoCafe = tipoCafe;
     }
 
-    public MetodoPreparacion getMetodoPreparacion() {
-        return metodoPreparacion;
-    }
-
-    public void setMetodoPreparacion(MetodoPreparacion metodoPreparacion) {
-        this.metodoPreparacion = metodoPreparacion;
-    }
-
-    public String getNombre() {   // ✅ Ahora coincide con el controlador y servicio
+    public String getNombre() {   
         return nombre;
     }
 
@@ -62,11 +51,27 @@ public class PreparacionCafe {
         this.nombre = nombre;
     }
 
-    public String getInstrucciones() {   // ✅ Ahora coincide con el controlador y servicio
+    public String getInstrucciones() {   
         return instrucciones;
     }
 
     public void setInstrucciones(String instrucciones) {
         this.instrucciones = instrucciones;
+    }
+
+    public String getTemperatura() {
+        return temperatura;
+    }
+
+    public void setTemperatura(String temperatura) {
+        this.temperatura = temperatura;
+    }
+
+    public String getTiempo() {
+        return tiempo;
+    }
+
+    public void setTiempo(String tiempo) {
+        this.tiempo = tiempo;
     }
 }
