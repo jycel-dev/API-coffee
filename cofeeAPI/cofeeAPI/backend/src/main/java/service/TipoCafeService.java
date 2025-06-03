@@ -31,21 +31,17 @@ public class TipoCafeService {
 
     // Guardar un nuevo tipo de café
     public TipoCafe save(TipoCafe tipoCafe) {
-    if (tipoCafeRepository.existsByNombre(tipoCafe.getNombre())) {
-        throw new RuntimeException("⚠️ Error: Ya existe un tipo de café con este nombre.");
-    }
     return tipoCafeRepository.save(tipoCafe);
 }
 
     // Actualizar un tipo de café existente
     public Optional<TipoCafe> update(Long id, TipoCafe updatedTipo) {
-        return tipoCafeRepository.findById(id)
-            .map(tipo -> {
-                tipo.setNombre(updatedTipo.getNombre());
-                tipo.setDescripcion(updatedTipo.getDescripcion());
-                return tipoCafeRepository.save(tipo);
-            });
-    }
+    return tipoCafeRepository.findById(id)
+        .map(tipo -> {
+            tipo.setOrigen(updatedTipo.getOrigen()); // ✅ Solo actualiza `origen`
+            return tipoCafeRepository.save(tipo);
+        });
+}
 
     // Eliminar un tipo de café por ID
     public boolean delete(Long id) {

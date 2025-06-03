@@ -21,8 +21,7 @@ interface Preparacion {
   instrucciones: string;
   temperatura: string;
   tiempo: string;
-  descripcion?: string; //No se si sea necesario
-  tipoCafe: Tipo;
+  tipoCafe: Tipo; // ✅ Se elimina `descripcion` ya que no existe en `TipoCafe`
 }
 
 function AdminPanel() {
@@ -139,18 +138,31 @@ function AdminPanel() {
     }
   };
 
-  // Agregar tipo
+  // Agregar tipo de café con manejo de errores
   const handleAddTipo = (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!newTipo.origen.trim()) {
+      alert("⚠️ Error: El origen del café no puede estar vacío.");
+      return;
+    }
+
     fetch("http://localhost:8080/api/tipos", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(newTipo),
     })
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error("⚠️ Error al agregar el tipo de café.");
+        return res.json();
+      })
       .then((data) => {
         setTipos((prev) => [...prev, data]);
         setNewTipo({ origen: "" });
+      })
+      .catch((error) => {
+        console.error("Error al agregar tipo de café:", error);
+        alert("❌ No se pudo agregar el tipo de café.");
       });
   };
 
@@ -171,9 +183,14 @@ function AdminPanel() {
     }
   };
 
-  // Agregar preparación
+  // Agregar preparación con validaciones mejoradas
   const handleAddPreparacion = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!newPreparacion.nombre.trim()) {
+      alert("⚠️ Error: El nombre de la preparación no puede estar vacío.");
+      return;
+    }
 
     if (!newPreparacion.tipoId || isNaN(parseInt(newPreparacion.tipoId))) {
       alert("⚠️ Error: Debes seleccionar un tipo de café válido.");
@@ -185,10 +202,10 @@ function AdminPanel() {
         method: "POST",
         headers: { "Content-Type": "application/json; charset=utf-8" },
         body: JSON.stringify({
-          nombre: newPreparacion.nombre,
-          instrucciones: newPreparacion.instrucciones,
-          temperatura: newPreparacion.temperatura,
-          tiempo: newPreparacion.tiempo,
+          nombre: newPreparacion.nombre.trim(),
+          instrucciones: newPreparacion.instrucciones.trim(),
+          temperatura: newPreparacion.temperatura.trim(),
+          tiempo: newPreparacion.tiempo.trim(),
           tipoCafe: { id: parseInt(newPreparacion.tipoId) },
         }),
       });
@@ -331,15 +348,26 @@ function AdminPanel() {
           </form>
         )}
 
-        <h2>Origen del Café</h2>
+        <h2>🌍 Origen del Café</h2>
         <ul style={{ listStyleType: "none", padding: 0 }}>
           {tipos.map((t) => (
             <li key={t.id}>
               <strong>{t.origen}</strong>
-              <button onClick={() => deleteTipo(t.id)}>Eliminar</button>
+              <button
+                onClick={() => {
+                  if (
+                    window.confirm(`¿Seguro que deseas eliminar "${t.origen}"?`)
+                  ) {
+                    deleteTipo(t.id);
+                  }
+                }}
+              >
+                🗑️ Eliminar
+              </button>
             </li>
           ))}
         </ul>
+
         <form onSubmit={handleAddTipo}>
           <input
             type="text"
@@ -348,10 +376,10 @@ function AdminPanel() {
             onChange={(e) => setNewTipo({ ...newTipo, origen: e.target.value })}
             required
           />
-          <button type="submit">Agregar Origen</button>
+          <button type="submit">➕ Agregar Origen</button>
         </form>
 
-        <h2>Preparaciones de Café</h2>
+        <h2>☕ Preparaciones de Café</h2>
         <ul style={{ listStyleType: "none", padding: 0 }}>
           {preparaciones.map((p) => (
             <li
@@ -363,12 +391,15 @@ function AdminPanel() {
                 borderRadius: "5px",
               }}
             >
-              <strong>{p.nombre}</strong>: {p.instrucciones} <br />
-              Temperatura: <strong>{p.temperatura}</strong>°C, Tiempo:{" "}
+              <strong>{p.nombre}</strong>: {p.instrucciones}
+              <br />
+              🌡️ Temperatura: <strong>{p.temperatura}</strong>°C | ⏳ Tiempo:{" "}
               <strong>{p.tiempo}</strong> min
               <br />
-              Origen:{" "}
-              <strong>{p.tipoCafe?.origen || "Origen desconocido"}</strong>
+              🌍 Origen:{" "}
+              <strong>
+                {p.tipoCafe?.origen?.trim() || "Origen desconocido"}
+              </strong>
               <button
                 style={{
                   marginLeft: "10px",
@@ -379,12 +410,16 @@ function AdminPanel() {
                   cursor: "pointer",
                 }}
                 onClick={() => {
-                  if (
-                    window.confirm(
-                      `¿Seguro que deseas eliminar la preparación "${p.nombre}"?`
-                    )
-                  ) {
-                    deletePreparacion(p.id);
+                  if (p.id !== undefined) {
+                    if (
+                      window.confirm(
+                        `¿Seguro que deseas eliminar la preparación "${p.nombre}"?`
+                      )
+                    ) {
+                      deletePreparacion(p.id);
+                    }
+                  } else {
+                    alert("⚠️ Error: ID de preparación no válido.");
                   }
                 }}
               >
