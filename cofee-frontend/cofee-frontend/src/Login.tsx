@@ -10,35 +10,53 @@ function Login() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const endpoint = isRegister ? "http://localhost:8080/api/users" : "http://localhost:8080/api/login";
-    const method = isRegister ? "POST" : "POST";
+    const endpoint = isRegister
+      ? "http://localhost:8080/api/users"
+      : "http://localhost:8080/api/login";
+    const method = "POST";
     const body = isRegister
-      ? { id: Date.now(), username, password, role: "USER" } // Registramos como USER por defecto
+      ? { username, password, role: "USER" } // 🔥 No incluir `id: Date.now()`, el backend debe generarlo
       : { username, password };
 
-    const response = await fetch(endpoint, {
-      method,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
+    try {
+      const response = await fetch(endpoint, {
+        method,
+        headers: { "Content-Type": "application/json; charset=utf-8" },
+        body: JSON.stringify(body),
+      });
 
-    if (response.ok) {
-      if (!isRegister) {
-        const data = await response.json();
-        localStorage.setItem("token", data.token);
-        localStorage.setItem("rol", data.rol);
-
-        if (data.rol === "ADMIN") {
-          navigate("/admin");
+      if (response.ok) {
+        if (isRegister) {
+          alert("✅ Usuario registrado. Ahora puedes iniciar sesión.");
+          setIsRegister(false); // 🔄 Cambia a modo login automáticamente
         } else {
-          navigate("/cafes");
+          const data = await response.json();
+          localStorage.setItem("token", data.token);
+          localStorage.setItem("role", data.role);
+          console.log(
+            "Rol guardado en localStorage:",
+            localStorage.getItem("role")
+          );
+
+          // 🔥 Depuración antes de redirigir
+          if (data.role === "ADMIN") {
+            console.log("Redirigiendo a /admin");
+            navigate("/admin");
+          } else if (data.role === "USER") {
+            console.log("Redirigiendo a /cafes");
+            navigate("/cafes");
+          } else {
+            console.log("❌ Rol inesperado:", data.role);
+          }
         }
+      } else if (response.status === 409) {
+        alert("⚠️ Error: El usuario ya existe. Intenta con otro nombre.");
       } else {
-        alert("Usuario registrado. Ahora puedes iniciar sesión.");
-        setIsRegister(false); // Volvemos al modo login
+        alert("❌ Error al procesar la solicitud.");
       }
-    } else {
-      alert(isRegister ? "Error al registrar usuario" : "Credenciales incorrectas");
+    } catch (error) {
+      console.error("Error en la solicitud:", error);
+      alert("Error de conexión con el servidor.");
     }
   };
 
@@ -48,6 +66,8 @@ function Login() {
       <form onSubmit={handleSubmit}>
         <input
           type="text"
+          id="username"
+          name="username"
           placeholder="Usuario"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
@@ -55,6 +75,8 @@ function Login() {
         />
         <input
           type="password"
+          id="password"
+          name="password"
           placeholder="Contraseña"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -62,8 +84,13 @@ function Login() {
         />
         <button type="submit">{isRegister ? "Registrarse" : "Entrar"}</button>
       </form>
-      <button onClick={() => setIsRegister(!isRegister)} style={{ marginTop: "10px" }}>
-        {isRegister ? "¿Ya tienes cuenta? Inicia sesión" : "¿No tienes cuenta? Regístrate"}
+      <button
+        onClick={() => setIsRegister(!isRegister)}
+        style={{ marginTop: "10px" }}
+      >
+        {isRegister
+          ? "¿Ya tienes cuenta? Inicia sesión"
+          : "¿No tienes cuenta? Regístrate"}
       </button>
     </div>
   );

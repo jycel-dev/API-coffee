@@ -22,7 +22,6 @@ public class PreparacionCafe {
     private String instrucciones;
     private String temperatura;
     private String tiempo;
-    private String descripcion;
 
     // Constructor vacío requerido por JPA
     public PreparacionCafe() {}
@@ -74,13 +73,5 @@ public class PreparacionCafe {
 
     public void setTiempo(String tiempo) {
         this.tiempo = tiempo;
-    }
-
-    public String getDescripcion() {
-        return descripcion;
-    }
-
-    public void setDescripcion(String descripcion) {
-        this.descripcion = descripcion;
     }
 }

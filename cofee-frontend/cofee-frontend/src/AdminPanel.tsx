@@ -21,8 +21,8 @@ interface Preparacion {
   instrucciones: string;
   temperatura: string;
   tiempo: string;
-  descripcion?: string; //No se si sea necesario 
-  tipoCafe: Tipo; 
+  descripcion?: string; //No se si sea necesario
+  tipoCafe: Tipo;
 }
 
 function AdminPanel() {
@@ -44,8 +44,8 @@ function AdminPanel() {
   const [newPreparacion, setNewPreparacion] = useState<{
     nombre: string;
     instrucciones: string;
-    temperatura: string
-    tiempo: string
+    temperatura: string;
+    tiempo: string;
     tipoId: string;
   }>({
     nombre: "",
@@ -55,22 +55,35 @@ function AdminPanel() {
     tipoId: "",
   });
 
-
   // GET: Cargar datos
   useEffect(() => {
-    fetch("http://localhost:8080/api/coffees")
-      .then((res) => res.json())
-      .then((data) => setCoffees(data));
+    const fetchData = async () => {
+      try {
+        const resCoffees = await fetch("http://localhost:8080/api/coffees");
+        if (!resCoffees.ok) throw new Error("Error al obtener cafés");
+        const dataCoffees = await resCoffees.json();
+        setCoffees(dataCoffees);
 
-    fetch("http://localhost:8080/api/tipos")
-      .then((res) => res.json())
-      .then((data) => setTipos(data));
+        const resTipos = await fetch("http://localhost:8080/api/tipos");
+        if (!resTipos.ok) throw new Error("Error al obtener tipos de café");
+        const dataTipos = await resTipos.json();
+        setTipos(dataTipos);
 
-    fetch("http://localhost:8080/api/preparaciones") // Asegurar que la ruta es correcta
-      .then((res) => res.json())
-      .then((data) => setPreparaciones(data));
+        const resPreparaciones = await fetch(
+          "http://localhost:8080/api/preparaciones"
+        );
+        if (!resPreparaciones.ok)
+          throw new Error("Error al obtener preparaciones");
+        const dataPreparaciones = await resPreparaciones.json();
+        setPreparaciones(dataPreparaciones);
+      } catch (error) {
+        console.error("Error al cargar datos:", error);
+        alert("Error de conexión con el servidor.");
+      }
+    };
+
+    fetchData();
   }, []);
-
 
   // POST: Agregar nuevo café
   const handleSubmit = (e: React.FormEvent) => {
@@ -109,19 +122,22 @@ function AdminPanel() {
   };
 
   // DELETE: Eliminar un café
-  const deleteCoffee = (id?: number) => {
+  const deleteCoffee = async (id?: number) => {
     if (!id) {
-      console.error("Error: ID indefinido, no se puede eliminar.");
+      alert("Error: ID indefinido, no se puede eliminar.");
       return;
     }
-    fetch(`http://localhost:8080/api/coffees/${id}`, { method: "DELETE" })
-      .then((res) => {
-        if (!res.ok) throw new Error(`Error al eliminar café con ID ${id}`);
-        setCoffees((prev) => prev.filter((cafe) => cafe.id !== id));
-      })
-      .catch((error) => console.error(error));
+    try {
+      const res = await fetch(`http://localhost:8080/api/coffees/${id}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) throw new Error(`Error al eliminar café con ID ${id}`);
+      setCoffees((prev) => prev.filter((cafe) => cafe.id !== id));
+    } catch (error) {
+      console.error(error);
+      alert("Error al eliminar el café.");
+    }
   };
-
 
   // Agregar tipo
   const handleAddTipo = (e: React.FormEvent) => {
@@ -138,13 +154,24 @@ function AdminPanel() {
       });
   };
 
-  const deleteTipo = (id: number) => {
-    fetch(`http://localhost:8080/api/tipos/${id}`, { method: "DELETE" }).then(
-      () => setTipos((prev) => prev.filter((t) => t.id !== id))
-    );
+  const deleteTipo = async (id?: number) => {
+    if (!id) {
+      alert("Error: ID indefinido, no se puede eliminar.");
+      return;
+    }
+    try {
+      const res = await fetch(`http://localhost:8080/api/tipos/${id}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) throw new Error(`Error al eliminar tipo con ID ${id}`);
+      setTipos((prev) => prev.filter((t) => t.id !== id));
+    } catch (error) {
+      console.error(error);
+      alert("Error al eliminar el tipo de café.");
+    }
   };
 
-    // Agregar preparación
+  // Agregar preparación
   const handleAddPreparacion = (e: React.FormEvent) => {
     e.preventDefault();
     fetch("http://localhost:8080/api/preparaciones", {
@@ -171,26 +198,39 @@ function AdminPanel() {
       });
   };
 
-  const deletePreparacion = (id: number) => {
-    fetch(`http://localhost:8080/api/preparaciones/${id}`, { method: "DELETE" })
-      .then(() => setPreparaciones((prev) => prev.filter((p) => p.id !== id)));
+  const deletePreparacion = async (id?: number) => {
+    if (!id) {
+      alert("Error: ID indefinido, no se puede eliminar.");
+      return;
+    }
+    try {
+      const res = await fetch(`http://localhost:8080/api/preparaciones/${id}`, {
+        method: "DELETE",
+      });
+      if (!res.ok)
+        throw new Error(`Error al eliminar preparación con ID ${id}`);
+      setPreparaciones((prev) => prev.filter((p) => p.id !== id));
+    } catch (error) {
+      console.error(error);
+      alert("Error al eliminar la preparación.");
+    }
   };
 
-  //Boton Cerrar Sesión 
+  //Boton Cerrar Sesión
   const handleLogout = () => {
-  localStorage.removeItem("token");
-  localStorage.removeItem("rol");
-  window.location.href = "/";
+    localStorage.removeItem("token");
+    localStorage.removeItem("rol");
+    window.location.href = "/";
   };
 
- return (
+  return (
     <div className="container">
       <div className="main">
         <button onClick={handleLogout} style={{ marginBottom: "1rem" }}>
-        Cerrar sesión
+          Cerrar sesión
         </button>
         <h1>Lista de Cafés</h1>
-        <ul style={{ listStyleType: 'none', padding: 0 }}>
+        <ul style={{ listStyleType: "none", padding: 0 }}>
           {coffees.map((c) => (
             <li key={c.id}>
               <strong>{c.name}</strong> - {c.description} (${c.price})
@@ -201,24 +241,74 @@ function AdminPanel() {
         </ul>
 
         <form onSubmit={handleSubmit}>
-          <input type="text" placeholder="Nombre" value={newCoffee.name} onChange={(e) => setNewCoffee({ ...newCoffee, name: e.target.value })} required />
-          <input type="text" placeholder="Descripción" value={newCoffee.description} onChange={(e) => setNewCoffee({ ...newCoffee, description: e.target.value })} required />
-          <input type="number" placeholder="Precio" value={newCoffee.price} onChange={(e) => setNewCoffee({ ...newCoffee, price: parseFloat(e.target.value) })} required />
+          <input
+            type="text"
+            placeholder="Nombre"
+            value={newCoffee.name}
+            onChange={(e) =>
+              setNewCoffee({ ...newCoffee, name: e.target.value })
+            }
+            required
+          />
+          <input
+            type="text"
+            placeholder="Descripción"
+            value={newCoffee.description}
+            onChange={(e) =>
+              setNewCoffee({ ...newCoffee, description: e.target.value })
+            }
+            required
+          />
+          <input
+            type="number"
+            placeholder="Precio"
+            value={newCoffee.price}
+            onChange={(e) =>
+              setNewCoffee({ ...newCoffee, price: parseFloat(e.target.value) })
+            }
+            required
+          />
           <button type="submit">Agregar Café</button>
         </form>
 
         {editCoffee && (
           <form onSubmit={(e) => handleUpdate(e, editCoffee.id)}>
-            <input type="text" value={editCoffee.name} onChange={(e) => setEditCoffee({ ...editCoffee, name: e.target.value })} required />
-            <input type="text" value={editCoffee.description} onChange={(e) => setEditCoffee({ ...editCoffee, description: e.target.value })} required />
-            <input type="number" value={editCoffee.price} onChange={(e) => setEditCoffee({ ...editCoffee, price: parseFloat(e.target.value) })} required />
+            <input
+              type="text"
+              value={editCoffee.name}
+              onChange={(e) =>
+                setEditCoffee({ ...editCoffee, name: e.target.value })
+              }
+              required
+            />
+            <input
+              type="text"
+              value={editCoffee.description}
+              onChange={(e) =>
+                setEditCoffee({ ...editCoffee, description: e.target.value })
+              }
+              required
+            />
+            <input
+              type="number"
+              value={editCoffee.price}
+              onChange={(e) =>
+                setEditCoffee({
+                  ...editCoffee,
+                  price: parseFloat(e.target.value),
+                })
+              }
+              required
+            />
             <button type="submit">Actualizar</button>
-            <button type="button" onClick={() => setEditCoffee(null)}>Cancelar</button>
+            <button type="button" onClick={() => setEditCoffee(null)}>
+              Cancelar
+            </button>
           </form>
         )}
 
         <h2>Origen del Café</h2>
-        <ul style={{ listStyleType: 'none', padding: 0 }}>
+        <ul style={{ listStyleType: "none", padding: 0 }}>
           {tipos.map((t) => (
             <li key={t.id}>
               <strong>{t.origen}</strong>
@@ -227,32 +317,86 @@ function AdminPanel() {
           ))}
         </ul>
         <form onSubmit={handleAddTipo}>
-          <input type="text" placeholder="Origen" value={newTipo.origen} onChange={(e) => setNewTipo({ ...newTipo, origen: e.target.value })} required />
+          <input
+            type="text"
+            placeholder="Origen"
+            value={newTipo.origen}
+            onChange={(e) => setNewTipo({ ...newTipo, origen: e.target.value })}
+            required
+          />
           <button type="submit">Agregar Origen</button>
         </form>
 
         <h2>Preparaciones de Café</h2>
-        <ul style={{ listStyleType: 'none', padding: 0 }}>
+        <ul style={{ listStyleType: "none", padding: 0 }}>
           {preparaciones.map((p) => (
             <li key={p.id}>
               <strong>{p.nombre}</strong>: {p.instrucciones} <br />
-              Temperatura: <strong>{p.temperatura}</strong>°C, Tiempo: <strong>{p.tiempo}</strong> min<br />
+              Temperatura: <strong>{p.temperatura}</strong>°C, Tiempo:{" "}
+              <strong>{p.tiempo}</strong> min
+              <br />
               Origen: <strong>{p.tipoCafe?.origen}</strong>
-             <button onClick={() => deletePreparacion(p.id)}>Eliminar</button>
+              <button onClick={() => deletePreparacion(p.id)}>Eliminar</button>
             </li>
           ))}
         </ul>
 
         <h3>Agregar Preparación</h3>
         <form onSubmit={handleAddPreparacion}>
-          <input type="text" placeholder="Nombre" value={newPreparacion.nombre} onChange={(e) => setNewPreparacion({ ...newPreparacion, nombre: e.target.value })} required />
-          <input type="text" placeholder="Instrucciones" value={newPreparacion.instrucciones} onChange={(e) => setNewPreparacion({ ...newPreparacion, instrucciones: e.target.value })} required />
-          <input type="text" placeholder="Temperatura °C" value={newPreparacion.temperatura} onChange={(e) => setNewPreparacion({ ...newPreparacion, temperatura: e.target.value })} required />
-          <input type="text" placeholder="Tiempo (min)" value={newPreparacion.tiempo} onChange={(e) => setNewPreparacion({ ...newPreparacion, tiempo: e.target.value })} required />
-          <select value={newPreparacion.tipoId} onChange={(e) => setNewPreparacion({ ...newPreparacion, tipoId: e.target.value })} required>
+          <input
+            type="text"
+            placeholder="Nombre"
+            value={newPreparacion.nombre}
+            onChange={(e) =>
+              setNewPreparacion({ ...newPreparacion, nombre: e.target.value })
+            }
+            required
+          />
+          <input
+            type="text"
+            placeholder="Instrucciones"
+            value={newPreparacion.instrucciones}
+            onChange={(e) =>
+              setNewPreparacion({
+                ...newPreparacion,
+                instrucciones: e.target.value,
+              })
+            }
+            required
+          />
+          <input
+            type="text"
+            placeholder="Temperatura °C"
+            value={newPreparacion.temperatura}
+            onChange={(e) =>
+              setNewPreparacion({
+                ...newPreparacion,
+                temperatura: e.target.value,
+              })
+            }
+            required
+          />
+          <input
+            type="text"
+            placeholder="Tiempo (min)"
+            value={newPreparacion.tiempo}
+            onChange={(e) =>
+              setNewPreparacion({ ...newPreparacion, tiempo: e.target.value })
+            }
+            required
+          />
+          <select
+            value={newPreparacion.tipoId}
+            onChange={(e) =>
+              setNewPreparacion({ ...newPreparacion, tipoId: e.target.value })
+            }
+            required
+          >
             <option value="">Seleccionar origen</option>
             {tipos.map((t) => (
-              <option key={t.id} value={t.id}>{t.origen}</option>
+              <option key={t.id} value={t.id}>
+                {t.origen}
+              </option>
             ))}
           </select>
           <button type="submit">Agregar Preparación</button>
@@ -261,7 +405,12 @@ function AdminPanel() {
 
       <div className="sidebar">
         <img src={tiposCafe} alt="Tipos de café" />
-        <a href="https://ingenieriademenu.com/variedades-y-tipos-de-cafe/" target="_blank" rel="noopener noreferrer" className="link-info">
+        <a
+          href="https://ingenieriademenu.com/variedades-y-tipos-de-cafe/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="link-info"
+        >
           Más información sobre tipos de café ☕
         </a>
       </div>

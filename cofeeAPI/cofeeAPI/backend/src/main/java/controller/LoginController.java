@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.HashMap;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api")
@@ -23,22 +24,24 @@ public class LoginController {
     private UserService userService;
 
     @PostMapping("/login")
-    public Map<String, String> login(@RequestBody Map<String, String> loginData) {
-        String username = loginData.get("username");
-        String password = loginData.get("password");
+public Map<String, String> login(@RequestBody Map<String, String> loginData) {
+    String username = loginData.get("username");
+    String password = loginData.get("password");
 
-        Map<String, String> response = new HashMap<>();
+    Optional<User> userOpt = userService.getUserByUsername(username);
 
-        User user = userService.findByUsernameAndPassword(username, password);
-
-        if (user != null) {
-             response.put("rol", user.getRole());
-              response.put("token", "token-de-ejemplo");
+    if (userOpt.isPresent()) {
+        User user = userOpt.get();
+        if (user.getPassword().equals(password)) {
+            Map<String, String> response = new HashMap<>();
+            response.put("role", user.getRole()); // ✅ Asegurar que se envía correctamente
+            response.put("token", "token-de-ejemplo");
+            return response;
         } else {
-         throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciales inválidas");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Contraseña incorrecta");
         }
-
-        return response;
+    } else {
+        throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuario no encontrado");
     }
-
+}
 }

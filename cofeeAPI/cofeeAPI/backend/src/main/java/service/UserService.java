@@ -6,30 +6,55 @@
 package com.coffeAPI.cofeeAPI.service;
 
 import com.coffeAPI.cofeeAPI.models.User;
+import com.coffeAPI.cofeeAPI.repository.UserRepository;
 import org.springframework.stereotype.Service;
+import jakarta.annotation.PostConstruct;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class UserService {
+    private final UserRepository userRepository;
 
-    private List<User> users = new ArrayList<>();
-
-    public UserService() {
-        // Agrega usuarios "hardcoded" de ejemplo
-        users.add(new User(1L, "admin", "admin123", "ADMIN"));
-        users.add(new User(2L, "user", "user123", "USER"));
+    public UserService(UserRepository userRepository) {
+        this.userRepository = userRepository;
     }
 
-    public User findByUsernameAndPassword(String username, String password) {
-        return users.stream()
-                .filter(u -> u.getUsername().equals(username) && u.getPassword().equals(password))
-                .findFirst()
-                .orElse(null);
+    // 🔥 Crear usuario ADMIN automáticamente si no existe
+    @PostConstruct
+    public void initAdminUser() {
+        if (userRepository.findByUsernameIgnoreCase("admin").isEmpty()) {
+            User adminUser = new User(null, "admin", "admin123", "ADMIN");
+            userRepository.save(adminUser);
+            System.out.println("✅ Usuario ADMIN creado automáticamente.");
+        }
     }
 
     public List<User> getAllUsers() {
-        return users;
+        return userRepository.findAll();
+    }
+
+    public Optional<User> getUserById(Long id) {
+        return userRepository.findById(id);
+    }
+
+    public Optional<User> getUserByUsername(String username) {
+        return userRepository.findByUsernameIgnoreCase(username);
+    }
+
+    public User saveUser(User user) {
+        if (userRepository.findByUsernameIgnoreCase(user.getUsername()).isPresent()) {
+            throw new RuntimeException("⚠️ Error: El usuario ya existe.");
+        }
+        return userRepository.save(user);
+    }
+
+    public boolean deleteUser(Long id) {
+        if (userRepository.existsById(id)) {
+            userRepository.deleteById(id);
+            return true;
+        }
+        return false;
     }
 }
