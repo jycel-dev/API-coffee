@@ -403,11 +403,6 @@ function AdminPanel() {
               <button
                 style={{
                   marginLeft: "10px",
-                  backgroundColor: "#ff4d4d",
-                  color: "white",
-                  border: "none",
-                  padding: "5px 10px",
-                  cursor: "pointer",
                 }}
                 onClick={() => {
                   if (p.id !== undefined) {
