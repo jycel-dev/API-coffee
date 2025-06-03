@@ -172,47 +172,71 @@ function AdminPanel() {
   };
 
   // Agregar preparación
-  const handleAddPreparacion = (e: React.FormEvent) => {
+  const handleAddPreparacion = async (e: React.FormEvent) => {
     e.preventDefault();
-    fetch("http://localhost:8080/api/preparaciones", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        nombre: newPreparacion.nombre,
-        instrucciones: newPreparacion.instrucciones,
-        temperatura: newPreparacion.temperatura,
-        tiempo: newPreparacion.tiempo,
-        tipoCafe: { id: parseInt(newPreparacion.tipoId) },
-      }),
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        setPreparaciones((prev) => [...prev, data]);
-        setNewPreparacion({
-          nombre: "",
-          instrucciones: "",
-          temperatura: "",
-          tiempo: "",
-          tipoId: "",
-        });
+
+    if (!newPreparacion.tipoId || isNaN(parseInt(newPreparacion.tipoId))) {
+      alert("⚠️ Error: Debes seleccionar un tipo de café válido.");
+      return;
+    }
+
+    try {
+      const response = await fetch("http://localhost:8080/api/preparaciones", {
+        method: "POST",
+        headers: { "Content-Type": "application/json; charset=utf-8" },
+        body: JSON.stringify({
+          nombre: newPreparacion.nombre,
+          instrucciones: newPreparacion.instrucciones,
+          temperatura: newPreparacion.temperatura,
+          tiempo: newPreparacion.tiempo,
+          tipoCafe: { id: parseInt(newPreparacion.tipoId) },
+        }),
       });
+
+      if (!response.ok) {
+        throw new Error("⚠️ Error al agregar la preparación.");
+      }
+
+      const data = await response.json();
+      setPreparaciones((prev) => [...prev, data]); // ✅ Solo actualiza el estado si el POST fue exitoso
+      setNewPreparacion({
+        nombre: "",
+        instrucciones: "",
+        temperatura: "",
+        tiempo: "",
+        tipoId: "",
+      });
+
+      alert("✅ Preparación de café agregada correctamente.");
+    } catch (error) {
+      console.error("Error al agregar preparación:", error);
+      alert("❌ No se pudo agregar la preparación.");
+    }
   };
 
   const deletePreparacion = async (id?: number) => {
-    if (!id) {
-      alert("Error: ID indefinido, no se puede eliminar.");
+    if (!id || isNaN(id)) {
+      alert("⚠️ Error: ID inválido, no se puede eliminar.");
       return;
     }
+
     try {
-      const res = await fetch(`http://localhost:8080/api/preparaciones/${id}`, {
-        method: "DELETE",
-      });
-      if (!res.ok)
-        throw new Error(`Error al eliminar preparación con ID ${id}`);
+      const response = await fetch(
+        `http://localhost:8080/api/preparaciones/${id}`,
+        {
+          method: "DELETE",
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`❌ Error al eliminar preparación con ID ${id}`);
+      }
+
       setPreparaciones((prev) => prev.filter((p) => p.id !== id));
+      alert("✅ Preparación eliminada correctamente.");
     } catch (error) {
       console.error(error);
-      alert("Error al eliminar la preparación.");
+      alert("❌ No se pudo eliminar la preparación.");
     }
   };
 
@@ -330,76 +354,144 @@ function AdminPanel() {
         <h2>Preparaciones de Café</h2>
         <ul style={{ listStyleType: "none", padding: 0 }}>
           {preparaciones.map((p) => (
-            <li key={p.id}>
+            <li
+              key={p.id}
+              style={{
+                marginBottom: "12px",
+                padding: "10px",
+                border: "1px solid #ddd",
+                borderRadius: "5px",
+              }}
+            >
               <strong>{p.nombre}</strong>: {p.instrucciones} <br />
               Temperatura: <strong>{p.temperatura}</strong>°C, Tiempo:{" "}
               <strong>{p.tiempo}</strong> min
               <br />
-              Origen: <strong>{p.tipoCafe?.origen}</strong>
-              <button onClick={() => deletePreparacion(p.id)}>Eliminar</button>
+              Origen:{" "}
+              <strong>{p.tipoCafe?.origen || "Origen desconocido"}</strong>
+              <button
+                style={{
+                  marginLeft: "10px",
+                  backgroundColor: "#ff4d4d",
+                  color: "white",
+                  border: "none",
+                  padding: "5px 10px",
+                  cursor: "pointer",
+                }}
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      `¿Seguro que deseas eliminar la preparación "${p.nombre}"?`
+                    )
+                  ) {
+                    deletePreparacion(p.id);
+                  }
+                }}
+              >
+                🗑️ Eliminar
+              </button>
             </li>
           ))}
         </ul>
 
         <h3>Agregar Preparación</h3>
-        <form onSubmit={handleAddPreparacion}>
-          <input
-            type="text"
-            placeholder="Nombre"
-            value={newPreparacion.nombre}
-            onChange={(e) =>
-              setNewPreparacion({ ...newPreparacion, nombre: e.target.value })
-            }
-            required
-          />
-          <input
-            type="text"
-            placeholder="Instrucciones"
-            value={newPreparacion.instrucciones}
-            onChange={(e) =>
-              setNewPreparacion({
-                ...newPreparacion,
-                instrucciones: e.target.value,
-              })
-            }
-            required
-          />
-          <input
-            type="text"
-            placeholder="Temperatura °C"
-            value={newPreparacion.temperatura}
-            onChange={(e) =>
-              setNewPreparacion({
-                ...newPreparacion,
-                temperatura: e.target.value,
-              })
-            }
-            required
-          />
-          <input
-            type="text"
-            placeholder="Tiempo (min)"
-            value={newPreparacion.tiempo}
-            onChange={(e) =>
-              setNewPreparacion({ ...newPreparacion, tiempo: e.target.value })
-            }
-            required
-          />
-          <select
-            value={newPreparacion.tipoId}
-            onChange={(e) =>
-              setNewPreparacion({ ...newPreparacion, tipoId: e.target.value })
-            }
-            required
+        <form
+          onSubmit={handleAddPreparacion}
+          style={{ maxWidth: "400px", marginTop: "20px" }}
+        >
+          <fieldset
+            style={{
+              border: "1px solid #ccc",
+              padding: "15px",
+              borderRadius: "8px",
+            }}
           >
-            <option value="">Seleccionar origen</option>
-            {tipos.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.origen}
-              </option>
-            ))}
-          </select>
-          <button type="submit">Agregar Preparación</button>
+            <legend>📌 Nueva Preparación</legend>
+
+            <label>Nombre:</label>
+            <input
+              type="text"
+              placeholder="Nombre"
+              value={newPreparacion.nombre}
+              onChange={(e) =>
+                setNewPreparacion({ ...newPreparacion, nombre: e.target.value })
+              }
+              required
+              style={{ width: "100%", padding: "8px", marginBottom: "10px" }}
+            />
+
+            <label>Instrucciones:</label>
+            <textarea
+              placeholder="Paso a paso"
+              value={newPreparacion.instrucciones}
+              onChange={(e) =>
+                setNewPreparacion({
+                  ...newPreparacion,
+                  instrucciones: e.target.value,
+                })
+              }
+              required
+              style={{ width: "100%", padding: "8px", marginBottom: "10px" }}
+            />
+
+            <label>Temperatura °C:</label>
+            <input
+              type="number"
+              placeholder="Temperatura"
+              value={newPreparacion.temperatura}
+              onChange={(e) =>
+                setNewPreparacion({
+                  ...newPreparacion,
+                  temperatura: e.target.value,
+                })
+              }
+              required
+              style={{ width: "100%", padding: "8px", marginBottom: "10px" }}
+            />
+
+            <label>Tiempo (min):</label>
+            <input
+              type="number"
+              placeholder="Tiempo"
+              value={newPreparacion.tiempo}
+              onChange={(e) =>
+                setNewPreparacion({ ...newPreparacion, tiempo: e.target.value })
+              }
+              required
+              style={{ width: "100%", padding: "8px", marginBottom: "10px" }}
+            />
+
+            <label>Origen del café:</label>
+            <select
+              value={newPreparacion.tipoId}
+              onChange={(e) =>
+                setNewPreparacion({ ...newPreparacion, tipoId: e.target.value })
+              }
+              required
+              style={{ width: "100%", padding: "8px", marginBottom: "10px" }}
+            >
+              <option value="">Seleccionar origen</option>
+              {tipos.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.origen}
+                </option>
+              ))}
+            </select>
+
+            <button
+              type="submit"
+              style={{
+                width: "100%",
+                padding: "10px",
+                backgroundColor: "#4CAF50",
+                color: "white",
+                border: "none",
+                cursor: "pointer",
+              }}
+            >
+              ➕ Agregar Preparación
+            </button>
+          </fieldset>
         </form>
       </div>
 

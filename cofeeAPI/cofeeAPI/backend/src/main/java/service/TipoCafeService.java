@@ -31,8 +31,11 @@ public class TipoCafeService {
 
     // Guardar un nuevo tipo de café
     public TipoCafe save(TipoCafe tipoCafe) {
-        return tipoCafeRepository.save(tipoCafe);
+    if (tipoCafeRepository.existsByNombre(tipoCafe.getNombre())) {
+        throw new RuntimeException("⚠️ Error: Ya existe un tipo de café con este nombre.");
     }
+    return tipoCafeRepository.save(tipoCafe);
+}
 
     // Actualizar un tipo de café existente
     public Optional<TipoCafe> update(Long id, TipoCafe updatedTipo) {

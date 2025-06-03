@@ -31,18 +31,23 @@ public class PreparacionCafeService {
 
     // Guardar una nueva preparación de café
     public PreparacionCafe save(PreparacionCafe preparacionCafe) {
-        return preparacionCafeRepository.save(preparacionCafe);
+    if (preparacionCafeRepository.existsByNombre(preparacionCafe.getNombre())) {
+        throw new RuntimeException("⚠️ Error: Ya existe una preparación con este nombre.");
     }
+    return preparacionCafeRepository.save(preparacionCafe);
+}
 
     // Actualizar una preparación existente
     public Optional<PreparacionCafe> update(Long id, PreparacionCafe updatedPreparacion) {
-        return preparacionCafeRepository.findById(id)
-            .map(preparacion -> {
-                preparacion.setNombre(updatedPreparacion.getNombre());
-                preparacion.setInstrucciones(updatedPreparacion.getInstrucciones());
-                return preparacionCafeRepository.save(preparacion);
-            });
-    }
+    return preparacionCafeRepository.findById(id)
+        .map(preparacion -> {
+            preparacion.setNombre(updatedPreparacion.getNombre());
+            preparacion.setInstrucciones(updatedPreparacion.getInstrucciones());
+            preparacion.setTemperatura(updatedPreparacion.getTemperatura());
+            preparacion.setTiempo(updatedPreparacion.getTiempo());
+            return preparacionCafeRepository.save(preparacion);
+        });
+}
 
     // Eliminar una preparación de café por ID
     public boolean delete(Long id) {

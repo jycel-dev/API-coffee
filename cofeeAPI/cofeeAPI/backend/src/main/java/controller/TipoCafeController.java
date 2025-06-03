@@ -43,22 +43,26 @@ public class TipoCafeController {
 
     // POST: Crear un nuevo tipo de café
     @PostMapping
-    public ResponseEntity<TipoCafe> create(@RequestBody TipoCafe tipoCafe) {
-        TipoCafe savedTipo = service.save(tipoCafe);
-        return ResponseEntity.status(HttpStatus.CREATED).body(savedTipo);
+public ResponseEntity<?> create(@RequestBody TipoCafe tipoCafe) {
+    if (tipoCafe.getNombre() == null || tipoCafe.getNombre().trim().isEmpty()) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("⚠️ Error: El nombre del tipo de café es obligatorio.");
     }
+    TipoCafe savedTipo = service.save(tipoCafe);
+    return ResponseEntity.status(HttpStatus.CREATED).body(savedTipo);
+}
 
-    // PUT: Actualizar un tipo de café existente
+      // PUT: Actualizar un tipo de café existente
     @PutMapping("/{id}")
     public ResponseEntity<TipoCafe> update(@PathVariable Long id, @RequestBody TipoCafe updatedTipo) {
         Optional<TipoCafe> existingTipo = service.findById(id);
         if (existingTipo.isPresent()) {
             TipoCafe tipo = existingTipo.get();
             tipo.setNombre(updatedTipo.getNombre());
+            tipo.setOrigen(updatedTipo.getOrigen()); // ✅ Se incluye origen
             tipo.setDescripcion(updatedTipo.getDescripcion());
             return ResponseEntity.ok(service.save(tipo));
         } else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
         }
     }
 
